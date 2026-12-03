@@ -1,15 +1,15 @@
-from flask import Flask, render_template, request, send_from_directory
+from flask import Flask, render_template, request
 from werkzeug.utils import secure_filename
 import os
+import uuid
 
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "uploads"
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
-
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
 def allowed_file(filename):
@@ -24,52 +24,63 @@ def home():
 
     if request.method == "POST":
 
-        crop = request.form.get("crop")
-        farm_size = request.form.get("farm_size")
-        budget = request.form.get("budget")
-        image = request.files.get("image")
-
-        if not crop or not farm_size or not budget or not image:
-            return render_template("index.html", error="Please fill all fields.")
-
         try:
-            farm_size = float(farm_size)
-            budget = float(budget)
+            crop = request.form.get("crop")
+            farm_size = float(request.form.get("farm_size"))
+            budget = float(request.form.get("budget"))
+            image = request.files.get("image")
+
+            if crop != "Tomato":
+                return render_template(
+                    "index.html",
+                    error="Only Tomato crop is supported."
+                )
+
+            if not image or image.filename == "":
+                return render_template(
+                    "index.html",
+                    error="Please upload a tomato leaf image."
+                )
+
+            if not allowed_file(image.filename):
+                return render_template(
+                    "index.html",
+                    error="Upload JPG, JPEG or PNG image."
+                )
 
             if farm_size <= 0 or budget <= 0:
-                raise ValueError
+                return render_template(
+                    "index.html",
+                    error="Please enter valid farm size and budget."
+                )
 
-        except ValueError:
-            return render_template("index.html", error="Enter valid farm size and budget.")
+            filename = secure_filename(image.filename)
+            filename = f"{uuid.uuid4().hex}_{filename}"
 
-        if crop != "Tomato":
-            return render_template("index.html", error="Only Tomato crop is supported.")
+            image_path = os.path.join(UPLOAD_FOLDER, filename)
+            image.save(image_path)
 
-        if image.filename == "":
-            return render_template("index.html", error="Please select an image.")
+            from agent import run_agent
 
-        if not allowed_file(image.filename):
-            return render_template("index.html", error="Upload JPG, JPEG or PNG image.")
+            result = run_agent(
+                image_path=image_path,
+                farm_size=farm_size,
+                budget=budget
+            )
 
-        filename = secure_filename(image.filename)
+            return render_template(
+                "index.html",
+                result=result,
+                filename=filename
+            )
 
-        image.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
-
-        return render_template(
-            "index.html",
-            success="Image uploaded successfully!",
-            crop=crop,
-            farm_size=farm_size,
-            budget=budget,
-            filename=filename
-        )
+        except Exception as e:
+            return render_template(
+                "index.html",
+                error=f"Processing error: {str(e)}"
+            )
 
     return render_template("index.html")
-
-
-@app.route("/uploads/<filename>")
-def uploaded_file(filename):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
 
 if __name__ == "__main__":

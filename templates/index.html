@@ -1,7 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Tomato AI Treatment System</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -10,73 +15,263 @@
 
 <div class="container">
 
-    <!-- <h1>🍅 Tomato AI System</h1> -->
+    <h1>🍅 Tomato AI System</h1>
 
-    <h1>Cost-Aware Personalized Treatment Recommendation</h1>
+    <h3>Cost-Aware Personalized Treatment Recommendation</h3>
 
     {% if error %}
-        <p class="error">{{ error }}</p>
+        <div class="error">{{ error }}</div>
     {% endif %}
 
-    {% if success %}
-        <p class="success">{{ success }}</p>
-    {% endif %}
+    <!-- Farmer Input Form -->
 
     <form method="POST" enctype="multipart/form-data">
 
         <label>Crop Name</label>
-
         <select name="crop" required>
             <option value="Tomato">Tomato</option>
         </select>
 
         <label>Upload Tomato Leaf Image</label>
-
         <input type="file"
                name="image"
                accept=".jpg,.jpeg,.png"
                required>
 
         <label>Farm Size (Acres)</label>
-
         <input type="number"
                name="farm_size"
                min="0.1"
                step="0.1"
-               placeholder="Enter farm size"
+               placeholder="Example: 3"
                required>
 
         <label>Available Budget (₹)</label>
-
         <input type="number"
                name="budget"
                min="1"
-               placeholder="Enter your budget"
+               step="0.01"
+               placeholder="Example: 2000"
                required>
 
-        <button type="submit">Upload and Continue</button>
+        <button type="submit">
+            Detect Disease & Get Recommendation
+        </button>
 
     </form>
 
-    {% if filename %}
 
-        <div class="result">
+    <!-- AI Analysis Result -->
 
-            <h2>Farmer Information</h2>
+    {% if result %}
 
-            <img src="{{ url_for('uploaded_file', filename=filename) }}"
-                 width="250"
-                 alt="Uploaded tomato leaf">
+    <div class="result">
 
-            <p><b>Crop:</b> {{ crop }}</p>
+        <h2>AI Analysis Result</h2>
 
-            <p><b>Farm Size:</b> {{ farm_size }} Acres</p>
+        <p><b>Crop Name:</b> Tomato</p>
 
-            <p><b>Available Budget:</b> ₹{{ budget }}</p>
+        <p>
+            <b>Detected Disease:</b>
+            {{ result.disease }}
+        </p>
 
-            <p><b>Image:</b> {{ filename }}</p>
+        <p>
+            <b>Confidence:</b>
+            {{ result.confidence }}%
+        </p>
+
+        <p>
+            <b>Estimated Affected Area:</b>
+            {{ result.affected_area }}%
+        </p>
+
+        <p>
+            <b>Disease Severity:</b>
+            {{ result.severity }}
+        </p>
+
+
+        <!-- Treatment Information -->
+
+        <h2>🌿 Treatment Information</h2>
+
+        {% if result.treatment_options %}
+
+        <div class="treatment-grid">
+
+            {% for item in result.treatment_options %}
+
+            <div class="treatment-card">
+
+                <h3>{{ item.option }}: {{ item.medicine_name }}</h3>
+
+                <p>
+                    <b>Active Ingredient:</b>
+                    {{ item.active_ingredient }}
+                </p>
+
+                <p>
+                    <b>Fungicide Type:</b>
+                    {{ item.type | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Action:</b>
+                    {{ item.action | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Dose per Acre:</b>
+                    {{ item.dose_per_acre }}
+                </p>
+
+                <p>
+                    <b>Dose per Litre:</b>
+                    {{ item.dose_per_litre | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Water Quantity:</b>
+                    {{ item.water_quantity | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Pack Size:</b>
+                    {{ item.pack_size | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Pack Price:</b>
+                    ₹{{ item.pack_price | default("Not specified") }}
+                </p>
+
+                <p>
+                    <b>Estimated Cost per Acre:</b>
+                    ₹{{ item.cost_per_acre }}
+                </p>
+
+                {% if item.phi %}
+                <p>
+                    <b>Pre-Harvest Interval:</b>
+                    {{ item.phi }}
+                </p>
+                {% endif %}
+
+                <p>
+                    <b>Data Type:</b>
+                    {{ item.data_type | default("Seminar Demo Data") }}
+                </p>
+
+                <p>
+                    <b>Source:</b>
+                    {{ item.source | default("Not specified") }}
+                </p>
+
+            </div>
+
+            {% endfor %}
 
         </div>
+
+        {% else %}
+
+        <p>No treatment information available.</p>
+
+        {% endif %}
+
+
+        <!-- Treatment Cost Comparison -->
+
+        {% if result.treatment_comparison %}
+
+        <h2>💰 Treatment Cost Comparison</h2>
+
+        <p>
+            <b>Note:</b> Prices are estimated demo values for testing.
+        </p>
+
+        <div style="overflow-x:auto;">
+
+            <table border="1" cellpadding="10"
+                   cellspacing="0" width="100%">
+
+                <tr>
+                    <th>Treatment</th>
+                    <th>Medicine</th>
+                    <th>Dose per Acre</th>
+                    <th>Cost per Acre</th>
+                    <th>Total Cost</th>
+                    <th>Budget Status</th>
+                </tr>
+
+                {% for item in result.treatment_comparison.all_options %}
+
+                <tr>
+                    <td>{{ item.option }}</td>
+                    <td>{{ item.medicine_name }}</td>
+                    <td>{{ item.dose_per_acre }}</td>
+                    <td>₹{{ item.cost_per_acre }}</td>
+                    <td>₹{{ item.total_cost }}</td>
+                    <td>{{ item.budget_status }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+
+        <!-- Lowest Cost Recommendation -->
+
+        <h2>⭐ Lowest-Cost Affordable Treatment</h2>
+
+        {% if result.treatment_comparison.cheapest_option %}
+
+        <p>
+            <b>Recommended Option:</b>
+            {{ result.treatment_comparison.cheapest_option.option }}
+        </p>
+
+        <p>
+            <b>Medicine:</b>
+            {{ result.treatment_comparison.cheapest_option.medicine_name }}
+        </p>
+
+        <p>
+            <b>Total Treatment Cost:</b>
+            ₹{{ result.treatment_comparison.cheapest_option.total_cost }}
+        </p>
+
+        <p>
+            <b>Remaining Budget:</b>
+            ₹{{ result.treatment_comparison.cheapest_option.remaining_budget }}
+        </p>
+
+        {% else %}
+
+        <p>No treatment option is within your available budget.</p>
+
+        {% endif %}
+
+        {% endif %}
+
+
+        {% if result.error %}
+
+        <p class="error">
+            {{ result.error }}
+        </p>
+
+        {% endif %}
+
+        <p class="demo-note">
+            Note: Treatment information and prices are seminar demo/research data.
+            Verify product registration and label instructions before real-world use.
+        </p>
+
+    </div>
 
     {% endif %}
 

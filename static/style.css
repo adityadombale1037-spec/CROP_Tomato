@@ -1,49 +1,70 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background: #f1f5f1;
+    background: #f0f5f0;
     margin: 0;
-    padding: 30px;
+    padding: 30px 15px;
+    color: #333;
 }
 
 .container {
-    max-width: 600px;
+    max-width: 750px;
     margin: auto;
     background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
-h1, h3 {
+h1 {
     text-align: center;
     color: #247a38;
+    font-size: 32px;
+}
+
+h3 {
+    text-align: center;
+    color: #43834d;
+    margin-bottom: 25px;
 }
 
 label {
     display: block;
     margin-top: 20px;
     font-weight: bold;
+    color: #333;
 }
 
-input, select {
+input,
+select {
     width: 100%;
-    padding: 12px;
+    padding: 13px;
     margin-top: 8px;
-    box-sizing: border-box;
     border: 1px solid #ccc;
-    border-radius: 6px;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #27843c;
 }
 
 button {
     width: 100%;
-    padding: 14px;
-    margin-top: 25px;
+    padding: 15px;
+    margin-top: 28px;
     background: #27843c;
     color: white;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     font-size: 16px;
+    font-weight: bold;
 }
 
 button:hover {
@@ -51,25 +72,49 @@ button:hover {
 }
 
 .result {
-    margin-top: 25px;
-    padding: 20px;
+    margin-top: 35px;
+    padding: 25px;
     background: #eef8ee;
-    border-radius: 8px;
+    border: 1px solid #c9e5cc;
+    border-radius: 10px;
 }
 
-.result img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    margin: 15px auto;
-}
-
-.success {
-    color: green;
+.result h2 {
+    color: #247a38;
     text-align: center;
+}
+
+.result h3 {
+    text-align: left;
+    margin-top: 25px;
+}
+
+.result p {
+    line-height: 1.6;
+}
+
+.result pre {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
 }
 
 .error {
-    color: red;
+    background: #ffeaea;
+    color: #c62828;
+    padding: 12px;
+    border-radius: 7px;
     text-align: center;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
 }
